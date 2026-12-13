@@ -7,6 +7,13 @@ description = "Downloads, prepares and starts Horizon builds"
 
 [workspace]
 
+# gpui-fast 0.1.15 with one patch (third_party/gpui-fast, THIRD_PARTY_NOTICES.md): on some Windows
+# GPUs a rounded overflow clip drops the content inside it, so labels, fields and avatars vanish.
+# The rectangular overflow mask still applies; only the corners are square.
+# `GPUI_ROUNDED_CLIPS=1` opts back in. Drop the patch once the crate is fixed upstream.
+[patch.crates-io]
+gpui-fast = { path = "../third_party/gpui-fast" }
+
 [dependencies]
 horizon-addresses = { path = "../crates/horizon-addresses" }
 # Reads the object members out of the mods' rlibs for the API route's C link (`native_mods/api_route.rs`).
@@ -127,7 +134,7 @@ libc = "0.2"
 syn = "2"
 # Headless layout tests: GPUI's test platform draws without a GPU or a real window, and its
 # NoopTextSystem shapes deterministically (glass_server_dialog.rs's foot tests).
-gpui = { package = "gpui-fast", version = "0.1.13", features = ["test-support"] }
+gpui = { package = "gpui-fast", version = "0.1.15", features = ["test-support"] }
 
 [profile.release]
 strip = true
