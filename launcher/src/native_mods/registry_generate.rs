@@ -139,7 +139,11 @@ pub(super) fn rewrite_dependencies(
                     return Err(crate::i18n::trf(
                         "{manifest}: {key} can't be optional; the build always supplies the mod API",
                         &[
-                            ("manifest", &relative.join("Cargo.toml").display().to_string()),
+                            // Written with `/` on every system, as the mod's own paths are.
+                            (
+                                "manifest",
+                                &relative.join("Cargo.toml").display().to_string().replace('\\', "/"),
+                            ),
                             ("key", key),
                         ],
                     ));
