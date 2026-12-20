@@ -7,6 +7,11 @@ use std::{
 };
 
 /// Copies only inert manifests. Source files, build scripts and Cargo config never enter it.
+/// A path inside the mod, written with `/` on every system, as the mod's own paths are.
+fn slashed(path: &Path) -> String {
+    path.display().to_string().replace('\\', "/")
+}
+
 pub(super) fn stage(bundle: &Bundle, output: &Path) -> Result<(), String> {
     let mut todo = vec![PathBuf::new()];
     let mut seen = BTreeSet::new();
@@ -62,7 +67,7 @@ pub(super) fn stage(bundle: &Bundle, output: &Path) -> Result<(), String> {
         if proc_macro && !named.is_empty() {
             return Err(crate::i18n::trf(
                 "{crate}: a proc-macro crate can't depend on the mod API; keep the API calls in the crates its macros expand into",
-                &[("crate", &relative.display().to_string())],
+                &[("crate", &slashed(&relative))],
             ));
         }
         manifest.remove("bin");
@@ -126,7 +131,7 @@ pub(super) fn rewrite_dependencies(
                         &[
                             ("key", key),
                             ("package", name),
-                            ("crate", &relative.display().to_string()),
+                            ("crate", &slashed(relative)),
                         ],
                     ));
                 }
@@ -139,11 +144,7 @@ pub(super) fn rewrite_dependencies(
                     return Err(crate::i18n::trf(
                         "{manifest}: {key} can't be optional; the build always supplies the mod API",
                         &[
-                            // Written with `/` on every system, as the mod's own paths are.
-                            (
-                                "manifest",
-                                &relative.join("Cargo.toml").display().to_string().replace('\\', "/"),
-                            ),
+                            ("manifest", &slashed(&relative.join("Cargo.toml"))),
                             ("key", key),
                         ],
                     ));
